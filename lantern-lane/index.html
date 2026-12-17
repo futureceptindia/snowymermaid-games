@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a1c">
+<title>Lantern Lane</title>
+<link rel="icon" href="data:,">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function () {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (!tg) return;
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+      try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && tg.platform !== 'tdesktop' && tg.platform !== 'weba' && tg.platform !== 'webk') tg.requestFullscreen(); } catch (e) {}
+      try { var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0e1326'; tg.setHeaderColor && tg.setHeaderColor(bg.charAt(0) === '#' ? bg : '#0e1326'); tg.setBackgroundColor && tg.setBackgroundColor(bg.charAt(0) === '#' ? bg : '#0e1326'); } catch (e) {}
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-BOp1cRLK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C2O9vuXE.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- ============ in-game HUD ============ -->
+<header id="top" class="hidden">
+  <button id="menuBtn" class="ibtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zm7 0h3v14h-3z"/></svg></button>
+  <div id="lvl"><span id="lvlName">Lane 1</span><small id="lvlSub">Old Courtyard</small></div>
+  <button id="zoomBtn" class="ibtn hidden" aria-label="Zoom"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.200 12.600l5.100 5.100 1.400-1.400-5.100-5.100A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM9 7h2v2h2v2h-2v2H9v-2H7V9h2z"/></svg></button>
+</header>
+
+<div id="tip" class="hidden"></div>
+<div id="banner" class="hidden"></div>
+
+<!-- guided tutorial -->
+<div id="coach" class="hidden"><canvas id="coachPic" width="224" height="180" class="hidden"></canvas><div id="coachText"></div><button id="coachNext" class="btn small hidden">Got it</button><button id="coachSkip">Skip</button></div>
+<div id="finger" class="hidden"><svg viewBox="0 0 64 64"><path d="M24 6a5 5 0 0 1 10 0v20l14 3c4 1 6 4 5 8l-3 15c-1 4-4 6-8 6H30c-3 0-5-1-7-3L10 41c-2-2-2-5 0-7 2-2 5-2 7 0l7 6z"/></svg></div>
+
+<!-- lanterns still to hang -->
+<div id="stashBox" class="hidden"><b id="stashN">3</b><div id="stash"></div></div>
+
+<footer id="tools" class="hidden">
+  <button id="undoBtn" class="tool"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5v-3.5h6a3.5 3.5 0 0 1 0 7h-2v2h2a5.500 5.500 0 0 0 0-11H9z"/></svg><span>Undo</span></button>
+  <button id="strikeBtn" class="tool" aria-label="Strike a match"><img src="data:image/webp;base64,UklGRnQHAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAAQUxQSPgCAAABkIVt29lI/5d2tsOMtbaNM9u2cWbbto9t27ZtG9VqPNN0rn/VJvmuvd6jRURMgPjdEwnoKaFF8wQCjkqeSk09U5pwy3UgW0q5NydsgUs9UkqZtSAQNKrmkL901SHM1B3S55ZQyKh1kq/PrQkx9YD081AYYFTrsz+f6hBeQSul36sD8ar0wb/35eCyTvX6p020opX3vtT5MB9Y1C1DT0YPwipsv9S9KxSrKi59jkpQWSZ59WkTrUjFX5MG3koAilqkGpHSnHCyrZCGLrPhVPiFMS+LwkS9Mo3J7E0oheyVBu8KRancB6PsZUBSRmhGeYYoGKnHpOEnVIwqOI1zVoRIGaEZpw1XEFKPSRNPqAhVdpnhrAiQMlIzQxuu4KMek6aeUPEp5zDHXgYepZ/HHE8fBZ2QvdLkHcHoFH1j1pti4FCXDLMyuxE2tpXS9OU5sMn1wLzHebCplWReci1oLJMkw9EKMqGHOZwIQ6boGw5viwBDbdM5pHcgXKwLJculAbhEXuRxIRyXYh94vC2MS5M0Hin1YVHGSaajFFQCt3HZEohK7E0ud+NRKefm4q4ICjVP55LRhjBRBkuuWj9QrIvZyMVWTIL28NlkwyTyKp+L4Zjkfs7nZV5MCr3n874QJsXsfOxFMSnl4uMsiUnZj3w+V8Ck4mdGFTEp7eLjLIVJ7md8nuTERD3P57yKiW0Ln52BmFhmeLlkz7RgImolcUmqK0CNvczlSiwq1pleHt7JFlRE2Wc8XlUWsAYMz+CQ1seKi4jemm1e9rZIgWzxU16zvGfKEjRUZKfHHM+uYiTATVyZZMaX5bkEvmrL/alGpR5qHioQpsiuu9KMSN7eKZoEyBRzzIjj0SRwtkzW9GkTLQLpSg599koC6pAN+jYGY0VVHXrsNQkrETjP41/WPJtAO36D5o+2OUHgnWub5kvbWVAgXuKdrw+lBeT5Xvl6k/+///7777///vvvzz15Xvp6mRezsKXXbvzy+sIQzERgVPQvowLF3ywBVlA4IFYEAACQHwCdASrAAMAAPj0ejkSiIaGSPGR8IAPEsrdwtoX3mPQ9f46PkmQ87M8H/Qf859w3ACfrX0gPMB5R37He5v9QP8B7gH8v/nPpHeyR6AH8d/sHppfsb8H/7J/uJ7QH//jHAfEXy4TF7ZpWg4WNxuSkX5XIFu9QPSNDMqfBGGfBhJxq3uO2XdPh6kMbZSvgEeT2sUMI4a3my9VRGo2ujnjbnuiUJB/bvZr3grW6UYIG4lUJ+OikDY/Tn/086cCRvTBwY8DbE0G0EC8MPU4dMeBtiaH9SCJmBJ7vRA2xOBaE3qDOV5DnLE4G1xMzGngxflci+hEUmSR6qvSsF+IHK9fBjAMQNeAA/v9hlm/+Bxrf/+f+ov/6cmtwkRC0+nZ/jjxwvHmVM/P1f/4KPZDPG8Ilr5JVHX0YjS8//7TcLySz+Hd6JJF1yJphdbWrpLlOcy5k246M/nlGeeCjdp9YT3fCR3/Pet5qLXK8Bq1xURYuk/nbJgWh0OD/QbAoeOuNRHR1DW3L3vR12kAegUeQavRiBNKZ5N4aBHfGn02pyjlR7Lpfwe33fdq6FqpFk9qtuntIxHdvFYIc8H8oMWpAZ/Zf6EN//6moX9MfR1KDGdP9V+GzyeR0c1wD4NI0Swa4xNAf9+AF+2ZbDzJj59FXGy2yLBP48GMcg5kyXrBFxgflm1aMB7NXNM4Z43v+yrolXPSFZXk7+f//QNbeeOriIJRQq88TPkkbaQo2fy57/c8he1nQHDnoeMxQERV5OC17Pk3Vy4KzN74dMK/MZlU4uvHVbGU1vL3HQwarwQMvZQ2jzrcWNJy9f3IKwifEd3IJZbnVesqgjRAxnhTQxXXRIfiX1dESI9hi/jWw/LGGSDJBE605dPPgK3SoW9eYsnpp0s4gpFyLwynGX+9c2vUsdXop/FbnTPR0T3D0IUyFr6j5tqd+B/6v11ho3ooSWaJz9CW88OLl5dPMeMaJchOhFupUZnM+T73kWfEWA5uJWus68kGtzB37nzEEA4VzzJio7I61ZyO7sisVWhTkDsDoHxyhFSzufRH8S4Ta63UM3vLM+VCwxlpqzer4ZkjEMxs5lwizYcbQQwVyrA3pvdrG/K3mDulL4plhWH5R3G/cUJG1pJGGL4CYYeurrXsPOhKCqZbuBOql+/+RUbYTXdpVm99oL6jYKAgaD5xCpGjoEYMQwA6+f4cKrVOf/9QgLjw1PZHN3CSmYrDRrY+tkOK/3/vRllxKWkSmSmTDH0P/oBTj/AX3YYWMYuCzRMZYyypMMC5JGe3Y2ixglRsMnLcSYNs4q1UUQtPRiLzgFl8dLdoliQfjgHwCXDWbRZVG7ZOisR5Fc3IUmzAZfwMAAUgB5FDNVYoxwwwMVCe9rlh0PCELdqcXhEITybv9sHvFwUhQsE6+/i8K3qZaB/nmXB6Efl9F7Qp9GH/LcLFfNHWP9ra9Ss4M12dVWgbP/TCqZfXlxWLGh8AAAAA=" alt="" draggable="false"><span>Strike</span><div id="pips"></div></button>
+  <button id="hintBtn" class="tool"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM9 19h6v1.500a1.500 1.500 0 0 1-1.500 1.500h-3A1.500 1.500 0 0 1 9 20.500z"/></svg><span>Hint</span><b id="hintN">3</b></button>
+</footer>
+
+<!-- ============ home / main menu ============ -->
+<section id="home" class="screen hidden">
+  <div class="brand">
+  <div class="logo"><span>Lantern</span><span>Lane</span></div>
+  <p class="tag">One match. One chance. Wake the whole town.</p>
+  </div>
+  <div class="menu">
+  <div id="chapterCard">
+    <div id="chapterName">Chapter 1 · Old Courtyard</div>
+    <div id="chapterDots"></div>
+    <div class="starLine"><svg viewBox="0 0 24 24"><path d="m12 2 3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg><span id="starSum">0 / 300</span></div>
+  </div>
+  <button id="playBtn" class="btn big">Play <small id="playLvl">Lane 1</small></button>
+  <button id="dailyBtn" class="btn">Daily Lane <small id="dailyInfo"></small></button>
+  <nav class="menuRow">
+    <button id="levelsBtn" class="mbtn"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg><span>Lanes</span></button>
+    <button id="howBtn" class="mbtn"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2zm2.1-7.8-.9.9c-.7.7-1.2 1.4-1.2 2.9h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3a1.9 1.9 0 1 0-3.3-1.3H8a4 4 0 1 1 7.1 2.1z"/></svg><span>How to play</span></button>
+    <button id="setBtn" class="mbtn"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1L11 21h4l.4-2.9c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Settings</span></button>
+  </nav>
+  </div>
+</section>
+
+<!-- lane picker -->
+<section id="levels" class="screen page hidden">
+  <div class="pageHead"><button class="ibtn back" data-close="levels" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7-1.4 1.4L5.6 12 14 3.6z"/></svg></button><h1>Lanes</h1><span></span></div>
+  <div id="chapterList"></div>
+</section>
+
+<!-- how to play -->
+<section id="howto" class="screen page hidden">
+  <div class="pageHead"><button class="ibtn back" data-close="howto" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7-1.4 1.4L5.6 12 14 3.6z"/></svg></button><h1>How to play</h1><span></span></div>
+  <div id="rules"></div>
+  <button class="btn big" data-close="howto">Got it</button>
+</section>
+
+<!-- settings -->
+<section id="settings" class="sheet hidden">
+  <div class="panel">
+    <h2>Settings</h2>
+    <button id="sndT" class="toggle"><span>Sound</span><i></i></button>
+    <button id="vibT" class="toggle"><span>Vibration</span><i></i></button>
+    <button id="tutAgain" class="btn">Replay the lesson</button>
+    <button id="resetBtn" class="btn grey">Reset progress</button>
+    <p class="fine">Fonts: Cinzel &amp; IM Fell (OFL) · textures: Poly Haven (CC0) · art made in Blender</p>
+    <button class="btn" data-close="settings">Close</button>
+  </div>
+</section>
+
+<!-- pause -->
+<section id="pause" class="sheet hidden">
+  <div class="panel">
+    <h2>Paused</h2>
+    <button id="resumeBtn" class="btn big">Resume</button>
+    <button id="restartBtn" class="btn">Restart lane</button>
+    <div class="row">
+      <button id="pHowBtn" class="btn small">How to play</button>
+      <button id="pSetBtn" class="btn small">Settings</button>
+    </div>
+    <button id="homeBtn" class="btn grey">Main menu</button>
+  </div>
+</section>
+
+<!-- confirm -->
+<section id="confirm" class="sheet hidden">
+  <div class="panel">
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <button id="confirmYes" class="btn big">Yes</button>
+    <button class="btn" data-close="confirm">Cancel</button>
+  </div>
+</section>
+
+<!-- ============ results ============ -->
+<section id="win" class="screen hidden">
+  <div id="praise">Radiant</div>
+  <div id="winStars"></div>
+  <div id="winSub">One match woke all 4 houses</div>
+  <div id="winChapter"></div>
+  <div class="winRow"><button id="againBtn" class="btn">Again</button><button id="nextBtn" class="btn big">Next lane</button></div>
+</section>
+
+<section id="fail" class="sheet hidden">
+  <div class="panel">
+    <h2>Out of matches</h2>
+    <p>Your lanterns stay where they are.</p>
+    <button id="refillBtn" class="btn big"><svg viewBox="0 0 24 24" class="adi"><path d="M8 5v14l11-7z"/></svg> 3 more matches</button>
+    <button id="retryBtn" class="btn big plain">Start again</button>
+  </div>
+</section>
+
+<section id="hintSheet" class="sheet hidden">
+  <div class="panel">
+    <h2>Out of hints</h2>
+    <p>Take two more?</p>
+    <button id="hintAdBtn" class="btn big"><svg viewBox="0 0 24 24" class="adi"><path d="M8 5v14l11-7z"/></svg> Get 2 hints</button>
+    <button id="hintCloseBtn" class="btn big plain">Not now</button>
+  </div>
+</section>
+
+<div id="ad" class="hidden"><div>Ad break</div></div>
+
+</body>
+</html>
